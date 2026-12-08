@@ -2,6 +2,7 @@ const $=id=>document.getElementById(id);
 const FACILITIES=Array.from({length:16},(_,i)=>({id:String(i+1).padStart(2,"0"),name:"หน่วยบริการ "+String(i+1).padStart(2,"0")}));
 const MONTHS=["ตุลาคม","พฤศจิกายน","ธันวาคม","มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน"];
 const KEY="rabiesSurveillance.v1",URLKEY="rabiesSurveillance.scriptUrl";
+const DEFAULT_SCRIPT_URL="https://script.google.com/macros/s/AKfycbzWAmj9Oj0yERZrHcGq9T4MTkLaMVwIlVwSFIObJeXO-NSnrhzgWnu6dWkH4eBnMIqejQ/exec";
 let reports=JSON.parse(localStorage.getItem(KEY)||"[]"),activeTab="dashboard";
 MONTHS.forEach(m=>$("month").add(new Option(m,m)));
 $("month").value="พฤศจิกายน";
@@ -49,10 +50,12 @@ function exportCsv(){const rows=current(),header=["ปีงบประมา�
 $("exportCsv").onclick=exportCsv;
 function updatePeriod(){$("periodLabel").textContent="รอบรายงาน: "+period().month+" • ปีงบประมาณ "+period().year;renderDashboard();if(activeTab==="register")renderRegister();}
 $("year").onchange=updatePeriod;$("month").onchange=updatePeriod;$("statusFilter").onchange=renderRegister;$("sortBy").onchange=renderRegister;$("refresh").onclick=()=>{reports=JSON.parse(localStorage.getItem(KEY)||"[]");renderDashboard();};
-$("scriptUrl").value=localStorage.getItem(URLKEY)||"";
+$("scriptUrl").value=localStorage.getItem(URLKEY)||DEFAULT_SCRIPT_URL;
 function setConnection(ok){$("connectionDot").classList.toggle("connected",ok);$("connectionText").textContent=ok?"กำหนด URL แล้ว • รอทดสอบการเชื่อมต่อ":"ยังไม่ได้เชื่อมต่อ";}
 setConnection(!!$("scriptUrl").value);
+if(!localStorage.getItem(URLKEY)){localStorage.setItem(URLKEY,DEFAULT_SCRIPT_URL);}
 $("saveUrl").onclick=()=>{const v=$("scriptUrl").value.trim();if(v&&!/^https:\/\/script\.google\.com\/macros\/s\//.test(v)){alert("กรุณาใช้ URL ของ Google Apps Script Web App ที่ลงท้ายด้วย /exec");return;}localStorage.setItem(URLKEY,v);setConnection(!!v);alert("บันทึก URL ไว้ในเครื่องนี้แล้ว");};
+$("testConnection").onclick=async()=>{try{const data=await jsonp("health");if(!data.ok)throw new Error(data.error||"API error");$("connectionDot").classList.add("connected");$("connectionText").textContent="เชื่อมต่อ API ได้ • "+(data.service||"Google Apps Script");alert("เชื่อมต่อ Google Apps Script สำเร็จ");}catch(e){$("connectionDot").classList.remove("connected");$("connectionText").textContent="ทดสอบไม่สำเร็จ";alert("ทดสอบการเชื่อมต่อไม่สำเร็จ: "+e.message);}};
 function jsonp(action){return new Promise((resolve,reject)=>{const cb="rabiesCb"+Date.now(),script=document.createElement("script"),timer=setTimeout(()=>{cleanup();reject(new Error("หมดเวลารอข้อมูลจาก Google Sheets"));},15000);function cleanup(){clearTimeout(timer);delete window[cb];script.remove();}window[cb]=data=>{cleanup();resolve(data);};script.src=$("scriptUrl").value.trim()+"?action="+encodeURIComponent(action)+"&callback="+cb+"&period="+encodeURIComponent(periodKey());script.onerror=()=>{cleanup();reject(new Error("เชื่อมต่อ Google Sheets ไม่สำเร็จ"));};document.body.appendChild(script);});}
 $("syncDown").onclick=async()=>{try{const data=await jsonp("list");if(!data.ok)throw new Error(data.error||"API error");const incoming=data.reports||[];incoming.forEach(r=>{const i=reports.findIndex(x=>x.period===r.period&&x.facilityId===r.facilityId);if(i>=0)reports[i]=r;else reports.push(r);});save();renderDashboard();alert("ดึงข้อมูล "+incoming.length+" รายการแล้ว");}catch(e){alert(e.message);}};
 $("syncUp").onclick=async()=>{const url=$("scriptUrl").value.trim();if(!url){alert("กรุณาบันทึก Google Apps Script URL ก่อน");return;}const payload={action:"upsertMany",reports:current()};try{await fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});alert("ส่งคำขอซิงค์แล้ว โปรดกด 'ดึงข้อมูลจาก Sheet' เพื่อตรวจสอบรายการที่บันทึก");}catch(e){alert("ส่งข้อมูลไม่สำเร็จ: "+e.message);}};
