@@ -59,6 +59,7 @@ function listReports_(period) {
   return {ok:true,reports:reports};
 }
 function upsertReports_(reports) {
+  if (reports.length > 100) throw new Error('ส่งข้อมูลได้ไม่เกิน 100 รายการต่อครั้ง');
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -70,12 +71,30 @@ function upsertReports_(reports) {
     existing.forEach((r,i) => { index[String(r[0])+'|'+String(r[1])+'|'+String(r[2])] = i+2; });
     let inserted=0,updated=0;
     reports.forEach(r => {
-      const vaccinated = Number(r.complete||0)+Number(r.inProgress||0)+Number(r.incomplete||0);
-      const valid = Number(r.contacts||0) === vaccinated + Number(r.notVaccinated||0)
-        && Number(r.followIncomplete||0) <= Number(r.incomplete||0)
-        && Number(r.followNotVaccinated||0) <= Number(r.notVaccinated||0);
-      if (!r.facilityId || !r.period || !valid) throw new Error('Invalid report: ' + (r.facilityId||'unknown facility'));
-      const row = [r.year,r.month,r.facilityId,r.facility,Number(r.contacts||0),Number(r.complete||0),Number(r.inProgress||0),Number(r.incomplete||0),vaccinated,Number(r.followIncomplete||0),Number(r.notVaccinated||0),Number(r.followNotVaccinated||0),r.status,r.notes||'',r.updatedAt||new Date(),r.id||Utilities.getUuid()];
+      const fields = ['contacts','complete','inProgress','incomplete','notVaccinated','followIncomplete','followNotVaccinated'];
+      fields.forEach(k => {
+        const n = Number(r[k] == null || r[k] === '' ? 0 : r[k]);
+        if (!Number.isSafeInteger(n) || n < 0) throw new Error('Invalid non-negative integer: ' + k);
+      });
+      const contacts=Number(r.contacts||0), complete=Number(r.complete||0), progress=Number(r.inProgress||0);
+      const incomplete=Number(r.incomplete||0), notVaccinated=Number(r.notVaccinated||0);
+      const followIncomplete=Number(r.followIncomplete||0), followNot=Number(r.followNotVaccinated||0);
+      const vaccinated=complete+progress+incomplete;
+      const status=String(r.status||'draft');
+      const validFollow=followIncomplete<=incomplete && followNot<=notVaccinated;
+      const validTotal=status!=='confirmed' || contacts===vaccinated+notVaccinated;
+      const period=String(r.year)+'-'+String(r.month);
+      if (!r.facilityId || !r.year || !r.month || String(r.period)!==period ||
+          !['draft','confirmed'].includes(status) || !validFollow || !validTotal) {
+        throw new Error('Invalid report: ' + (r.facilityId||'unknown facility'));
+      }
+      const safeText = v => {
+        const s=String(v==null?'':v);
+        return /^[=+@-]/.test(s) ? "'"+s : s;
+      };
+      const row = [safeText(r.year),safeText(r.month),safeText(r.facilityId),safeText(r.facility),
+        contacts,complete,progress,incomplete,vaccinated,followIncomplete,notVaccinated,followNot,
+        status,safeText(r.notes),r.updatedAt||new Date(),safeText(r.id||Utilities.getUuid())];
       const key=String(r.year)+'|'+String(r.month)+'|'+String(r.facilityId);
       if (index[key]) { sh.getRange(index[key],1,1,HEADERS.length).setValues([row]); updated++; }
       else { sh.appendRow(row); inserted++; }
