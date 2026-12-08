@@ -1,4 +1,5 @@
 name: Deploy Rabies Vaccine Surveillance to GitHub Pages
+# Re-deploy after repository rename so configure-pages resolves the current Pages URL.
 on:
   push:
     branches:
