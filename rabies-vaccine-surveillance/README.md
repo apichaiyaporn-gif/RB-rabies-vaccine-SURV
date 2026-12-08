@@ -54,7 +54,7 @@
 3. การทดสอบอ่าน/เขียนกับ Spreadsheet จริงหลัง Deploy Apps Script
 
 ## ติดตั้ง Google Sheets API
-1. เปิด [Google Sheet เป้าหมาย](https://docs.google.com/spreadsheets/d/1Qqq51xcNZJEtCCB4Frehp93-uReX1gU9/edit)
+1. เปิด [Google Sheet เป้าหมาย](https://docs.google.com/spreadsheets/d/1KQkyNtO9ezrUkEbbleb3Td2Gy6NzNRZspIEJvmqnYK8/edit?usp=sharing)
 2. ไปที่ Extensions → Apps Script
 3. คัดลอกไฟล์ `gas/Code.gs` ไปใส่ในโปรเจกต์ Apps Script
 4. บันทึก เลือกฟังก์ชัน `setupRabiesSurveillance` แล้วกด Run เพื่อสร้างแท็บทะเบียนรายงาน
