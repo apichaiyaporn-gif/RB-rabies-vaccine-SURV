@@ -1,9 +1,35 @@
 const $=id=>document.getElementById(id);
-const FACILITIES=Array.from({length:16},(_,i)=>({id:String(i+1).padStart(2,"0"),name:"หน่วยบริการ "+String(i+1).padStart(2,"0")}));
+const FACILITIES=[
+ {id:"01",name:"รพ.สต.ธาตุ"},
+ {id:"02",name:"รพ.สต.แก"},
+ {id:"03",name:"รพ.สต.บ้านบึง"},
+ {id:"04",name:"รพ.สต.บ้านดอนแรด"},
+ {id:"05",name:"รพ.สต.หนองบัวทอง"},
+ {id:"06",name:"รพ.สต.บ้านดินแดง"},
+ {id:"07",name:"รพ.สต.หนองบัวบาน"},
+ {id:"08",name:"รพ.สต.บ้านคอนสวรรค์"},
+ {id:"09",name:"รพ.สต.ไผ่"},
+ {id:"10",name:"รพ.สต.บ้านหนองกระทุง"},
+ {id:"11",name:"รพ.สต.เบิด"},
+ {id:"12",name:"รพ.สต.น้ำเขียว"},
+ {id:"13",name:"รพ.สต.กุดขาคีม"},
+ {id:"14",name:"รพ.สต.ยางสว่าง"},
+ {id:"15",name:"รพ.สต.ทับใหญ่"},
+ {id:"16",name:"รพ.รัตนบุรี"}
+];
 const MONTHS=["ตุลาคม","พฤศจิกายน","ธันวาคม","มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน"];
 const KEY="rabiesSurveillance.v1",URLKEY="rabiesSurveillance.scriptUrl";
 const DEFAULT_SCRIPT_URL="https://script.google.com/macros/s/AKfycbzWAmj9Oj0yERZrHcGq9T4MTkLaMVwIlVwSFIObJeXO-NSnrhzgWnu6dWkH4eBnMIqejQ/exec";
 let reports=JSON.parse(localStorage.getItem(KEY)||"[]"),activeTab="dashboard",dashboardLevel="district";
+const normalizeFacilityNames=()=>{
+ let changed=false;
+ reports.forEach(r=>{
+  const facility=FACILITIES.find(f=>f.id===String(r.facilityId||"").padStart(2,"0"));
+  if(facility&&r.facility!==facility.name){r.facility=facility.name;changed=true;}
+ });
+ if(changed)localStorage.setItem(KEY,JSON.stringify(reports));
+};
+normalizeFacilityNames();
 MONTHS.forEach(m=>$("month").add(new Option(m,m)));
 $("month").value="พฤศจิกายน";
 const period=()=>({year:$("year").value,month:$("month").value});
