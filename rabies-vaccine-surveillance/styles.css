@@ -720,3 +720,25 @@ footer span{color:#ad9879}
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+
+/* Fine brass screw heads and polished inner rail on smoked-glass cards */
+.card:before{
+  content:"";
+  position:absolute;
+  left:14px;right:14px;top:5px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,224,171,.4) 18%,rgba(255,224,171,.12) 50%,rgba(255,224,171,.4) 82%,transparent);
+  pointer-events:none;
+}
+.card:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 9px 9px,#f3d69d 0 1px,#9a713e 1.5px 2.5px,rgba(20,12,6,.9) 3px,transparent 3.5px),
+    radial-gradient(circle at calc(100% - 9px) 9px,#f3d69d 0 1px,#9a713e 1.5px 2.5px,rgba(20,12,6,.9) 3px,transparent 3.5px),
+    radial-gradient(circle at 9px calc(100% - 9px),#f3d69d 0 1px,#9a713e 1.5px 2.5px,rgba(20,12,6,.9) 3px,transparent 3.5px),
+    radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),#f3d69d 0 1px,#9a713e 1.5px 2.5px,rgba(20,12,6,.9) 3px,transparent 3.5px);
+}
