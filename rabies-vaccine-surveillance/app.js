@@ -48,7 +48,7 @@ $("sidebarToggle").addEventListener("click",openSidebar);$("sidebarClose").addEv
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSidebar();});
 document.querySelectorAll("[data-side-tab]").forEach(b=>b.addEventListener("click",()=>{const tab=b.dataset.sideTab;setTab(tab);if(tab==="dashboard")setDashboardLevel(b.dataset.level||"district");closeSidebar();}));
 document.querySelectorAll("[data-level-view]").forEach(b=>b.addEventListener("click",()=>setDashboardLevel(b.dataset.levelView)));
-function fillFacilities(){$("facility").innerHTML='<option value="">เลือกหน่วยบริการ</option>'+FACILITIES.map(f=>'<option value="'+f.id+'">'+f.id+" • "+f.name+"</option>").join("");}
+function fillFacilities(){$("facility").innerHTML='<option value="">เลือกหน่วยบริการ</option>'+FACILITIES.map(f=>'<option value="'+f.id+'">'+f.id+" "+f.name+"</option>").join("");}
 fillFacilities();
 function validate(){
  const contacts=num("contacts"),complete=num("complete"),progress=num("inProgress"),incomplete=num("incomplete"),vacc=complete+progress+incomplete,not=num("notVaccinated"),followInc=num("followIncomplete"),followNot=num("followNotVaccinated");
@@ -91,7 +91,7 @@ function renderLevelDashboard(rows,confirmedRows,summary){
    const r=confirmedRows.find(x=>x.facilityId===f.id),draft=draftRows.some(x=>x.facilityId===f.id);
    const status=r?'<span class="status confirmed">รายงานแล้ว</span>':draft?'<span class="status draft">ฉบับร่าง</span>':'<span class="status missing">ยังไม่รายงาน</span>';
    const n=r?Number(r.contacts||0):null,v=r?Number(r.vaccinated||0):null,u=r?Number(r.notVaccinated||0):null,pct=r?(n?Math.round(v/n*100):0):null;
-   return '<tr><td>'+f.id+' • '+f.name+'</td><td>'+status+'</td><td>'+(n===null?"—":n.toLocaleString("th-TH"))+'</td><td>'+(v===null?"—":v.toLocaleString("th-TH"))+'</td><td>'+(u===null?"—":u.toLocaleString("th-TH"))+'</td><td class="level-rate">'+(pct===null?"—":pct+"%")+'</td></tr>';
+   return '<tr><td>'+f.id+' '+f.name+'</td><td>'+status+'</td><td>'+(n===null?"—":n.toLocaleString("th-TH"))+'</td><td>'+(v===null?"—":v.toLocaleString("th-TH"))+'</td><td>'+(u===null?"—":u.toLocaleString("th-TH"))+'</td><td class="level-rate">'+(pct===null?"—":pct+"%")+'</td></tr>';
  }).join("");
  const selectedYear=String(period().year),yearRows=reports.filter(r=>r.status==="confirmed"&&(String(r.year||"")===selectedYear||String(r.period||"").startsWith(selectedYear+"-")));
  $("monthlyTrendYear").textContent=selectedYear;
@@ -109,7 +109,7 @@ function renderDashboard(){
  const pct=s.contacts?Math.round(s.vaccinated/s.contacts*100):0;$("vaccinePct").textContent=s.contacts?pct+"%":"—";$("vaccineDonut").style.background="conic-gradient(var(--green) "+(pct*3.6)+"deg,#e8edf2 0deg)";
  const categories=[["ครบชุด",s.complete],["ระหว่างฉีด",s.inProgress],["ไม่ครบชุด",s.incomplete]],max=Math.max(1,...categories.map(x=>x[1]));
  $("vaccineBars").classList.toggle("empty",!s.vaccinated);$("vaccineBars").innerHTML=s.vaccinated?categories.map(x=>'<div class="bar-row"><span>'+x[0]+'</span><div class="bar-track"><div class="bar-fill" style="width:'+(x[1]/max*100)+'%"></div></div><b>'+x[1].toLocaleString("th-TH")+'</b></div>').join(""):"ยังไม่มีข้อมูลผู้ได้รับวัคซีน";
- $("facilityCards").innerHTML=FACILITIES.map(f=>{const r=rows.find(x=>x.facilityId===f.id),status=r?.status||"missing",label=status==="confirmed"?"รายงานแล้ว":status==="draft"?"รอตรวจสอบ / ฉบับร่าง":"ยังไม่รายงาน";return '<button class="facility" data-facility="'+f.id+'" data-state="'+status+'"><strong>'+f.id+" • "+f.name+'</strong><small>'+(r?"ผู้สัมผัส "+r.contacts+" คน • รับวัคซีน "+r.vaccinated+" คน":"ยังไม่มีข้อมูลรายงาน")+'</small><span class="status '+status+'">'+label+'</span></button>';}).join("");
+ $("facilityCards").innerHTML=FACILITIES.map(f=>{const r=rows.find(x=>x.facilityId===f.id),status=r?.status||"missing",label=status==="confirmed"?"รายงานแล้ว":status==="draft"?"รอตรวจสอบ / ฉบับร่าง":"ยังไม่รายงาน";return '<button class="facility" data-facility="'+f.id+'" data-state="'+status+'"><strong>'+f.id+" "+f.name+'</strong><small>'+(r?"ผู้สัมผัส "+r.contacts+" คน • รับวัคซีน "+r.vaccinated+" คน":"ยังไม่มีข้อมูลรายงาน")+'</small><span class="status '+status+'">'+label+'</span></button>';}).join("");
  document.querySelectorAll("[data-facility]").forEach(b=>b.onclick=()=>{const id=b.dataset.facility,r=rows.find(x=>x.facilityId===id);if(r)loadReport(r.id);else{resetForm();$("facility").value=id;setTab("entry");validate();}});
  renderLevelDashboard(rows,ok,s);
 }
