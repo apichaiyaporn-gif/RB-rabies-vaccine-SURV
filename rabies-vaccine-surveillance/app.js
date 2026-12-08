@@ -35,7 +35,7 @@ $("month").value="พฤศจิกายน";
 const period=()=>({year:$("year").value,month:$("month").value});
 const periodKey=()=>period().year+"-"+period().month;
 const current=()=>reports.filter(r=>r.period===periodKey());
-const save=()=>localStorage.setItem(KEY,JSON.stringify(reports));
+const save=()=>{normalizeFacilityNames();localStorage.setItem(KEY,JSON.stringify(reports));};
 const num=id=>Math.max(0,Number($(id).value)||0);
 const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function closeSidebar(){$("appSidebar").classList.remove("open");$("sidebarBackdrop").classList.remove("open");$("appSidebar").setAttribute("aria-hidden","true");$("sidebarToggle").setAttribute("aria-expanded","false");}
